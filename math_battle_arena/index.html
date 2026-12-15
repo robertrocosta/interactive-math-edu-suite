@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copa Intermunicipal de Matemática</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav id="top-nav" class="hidden">
+        <button onclick="app.goToScreen('setup-screen')">🏠 Início/Equipes</button>
+        <button onclick="app.goToScreen('bracket-screen')">📊 Chaveamento</button>
+    </nav>
+
+    <div class="container">
+        
+        <section id="setup-screen">
+            <h1>🏆 I COPA INTERMUNICIPAL DE MATEMÁTICA NuTI AMA 🏆 </h1>
+            <div class="input-group">
+                <input type="text" id="new-team-name" placeholder="Nome da Equipe" onkeypress="handleEnter(event)">
+                <button class="btn-primary" onclick="tournament.addTeam()">Adicionar</button>
+            </div>
+            <ul id="team-list"></ul>
+                        <div class="config-box" style="margin: 15px 0; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                <h3 style="margin: 0 0 10px 0; font-size: 1rem; color: #94a3b8;">Configuração da Batalha</h3>
+                
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px;">
+                    <div>
+                        <label style="font-size: 0.8rem;">Qtd Fácil:</label><br>
+                        <input type="number" id="conf-facil" value="4" style="width: 50px; text-align: center; padding: 5px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem;">Qtd Média:</label><br>
+                        <input type="number" id="conf-medio" value="2" style="width: 50px; text-align: center; padding: 5px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem;">Qtd Difícil:</label><br>
+                        <input type="number" id="conf-dificil" value="2" style="width: 50px; text-align: center; padding: 5px;">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; border-top: 1px solid #334155; padding-top: 10px;">
+                    <div>
+                        <label style="font-size: 0.8rem; color: #4ade80;">Pts Fácil:</label><br>
+                        <input type="number" id="pts-facil" value="2" style="width: 50px; text-align: center;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; color: #facc15;">Pts Média:</label><br>
+                        <input type="number" id="pts-medio" value="4" style="width: 50px; text-align: center;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.8rem; color: #f87171;">Pts Difícil:</label><br>
+                        <input type="number" id="pts-dificil" value="8" style="width: 50px; text-align: center;">
+                    </div>
+                </div>
+            </div>
+                        <div style="margin-top: 15px; text-align: center;">
+                <label style="color: #94a3b8;">Modo de Confronto:</label>
+                <select id="bracket-mode" style="padding: 10px; border-radius: 5px; background: #334155; color: white; border: none; font-size: 1rem;">
+                    <option value="random">🎲 Sorteio Aleatório</option>
+                    <option value="manual">📝 Sequência da Lista (1º vs 2º...)</option>
+                </select>
+            </div>
+
+            <div class="setup-footer">
+                <button class="btn-start" onclick="tournament.startTournament()">INICIAR TORNEIO ⚔️</button>
+            </div>
+
+
+        </section>
+
+        <section id="bracket-screen" class="hidden">
+            <h1>Próximos Confrontos</h1>
+            <div id="bracket-display"></div>
+            <div id="repescagem-info" class="info-box hidden"></div>
+            <button class="btn-start" onclick="tournament.startNextMatch()">▶ INICIAR BATALHA SELECIONADA</button>
+        </section>
+
+        <section id="game-screen" class="hidden">
+            <header>
+                <div class="team-card" id="card-a">
+                    <h3 id="name-a">Equipe A</h3>
+                    <span id="score-a">0</span>
+                    <div class="manual-score">
+                        <button onclick="battle.manualScore('A', 1)">+1</button>
+                        <button onclick="battle.manualScore('A', -1)">-1</button>
+                    </div>
+                </div>
+                
+                <div class="center-panel">
+                    <div id="phase-label">FASE 1: FÁCIL</div>
+                    <div id="timer">00:00</div>
+                    <button id="btn-timer" onclick="battle.toggleTimer()">⏯ PAUSE</button>
+                </div>
+
+                <div class="team-card" id="card-b">
+                    <h3 id="name-b">Equipe B</h3>
+                    <span id="score-b">0</span>
+                    <div class="manual-score">
+                        <button onclick="battle.manualScore('B', 1)">+1</button>
+                        <button onclick="battle.manualScore('B', -1)">-1</button>
+                    </div>
+                </div>
+            </header>
+
+            <main id="question-area">
+                <h2 id="q-header">Aguardando...</h2>
+                <p id="q-text">...</p>
+                
+                <div id="img-container" style="display:none;">
+                    <img id="q-img" src="" alt="Imagem da Questão">
+                </div>
+
+                <div id="team-selector" class="hidden">
+                    <p>Quem apertou o botão?</p>
+                    <div class="selector-btns">
+                        <button class="btn-team-a" onclick="battle.selectActiveTeam('A')">EQUIPE A</button>
+                        <button class="btn-team-b" onclick="battle.selectActiveTeam('B')">EQUIPE B</button>
+                    </div>
+                </div>
+                
+                <div id="hard-mode-controls" class="hidden">
+                    <p id="decision-msg">Decisão: Responder ou Repassar?</p>
+                    <div class="decision-btns">
+                        <button class="btn-play" onclick="battle.handleDecision('play')">📝 RESPONDER</button>
+                        <button class="btn-pass" onclick="battle.handleDecision('pass')">🔄 REPASSAR</button>
+                        <button class="btn-decline hidden" id="btn-decline" onclick="battle.handleDecision('decline')">🚫 NÃO RESPONDER</button>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div id="answer-box" class="hidden">
+                    <h3>RESPOSTA: <span id="answer-text">...</span></h3>
+                    <div id="validation-btns">
+                        <button class="btn-correct" onclick="battle.resolveQuestion(true)">✅ ACERTOU</button>
+                        <button class="btn-wrong" onclick="battle.resolveQuestion(false)">❌ ERROU</button>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+    <div class="nav-controls">
+        <button class="btn-nav" onclick="battle.prevStep()">⬅ Voltar</button>
+        
+        <button class="btn-nav" style="background-color: #eab308;" onclick="battle.swapQuestion()">🔄 Trocar Pergunta</button>
+        
+        <button id="btn-reveal" class="hidden" onclick="battle.revealAnswer()">👁 Ver Resposta</button>
+        <button class="btn-nav" onclick="battle.nextStep()">Próxima ➡</button>
+    </div>
+</footer>
+
+        </section>
+
+        <section id="result-screen" class="hidden">
+            <h1>Fim da Batalha!</h1>
+            <div class="result-box">
+                <h2 id="winner-name">Vencedor: Equipe X</h2>
+                <p id="final-score">0 x 0</p>
+            </div>
+            <button class="btn-start" onclick="tournament.endMatch()">VOLTAR PARA CHAVEAMENTO</button>
+        </section>
+        
+        <section id="champion-screen" class="hidden">
+            <h1>🏆 CAMPEÃO DA COPA INTERMUNICIPAL DE MATEMÁTICA🏆</h1>
+            <h2 id="champion-name" style="font-size: 4rem; color: gold;">EQUIPE</h2>
+            <button onclick="location.reload()">NOVO TORNEIO</button>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
